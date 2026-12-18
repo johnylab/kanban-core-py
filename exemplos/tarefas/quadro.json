@@ -1,0 +1,25 @@
+{
+  "id": "tarefas",
+  "nome": "Tarefas",
+  "porta": 8765,
+  "adaptador": "adaptador_tarefas",
+  "coluna": {
+    "campo": "status",
+    "valores": {"a-fazer": "A fazer", "fazendo": "Fazendo", "feito": "Feito"},
+    "mover": "mover"
+  },
+  "cartao": {
+    "titulo": "titulo",
+    "chips": [
+      "prioridade",
+      {"texto": "sem prazo", "tom": "aviso", "se": {"campo": "prazo", "vazio": true}}
+    ]
+  },
+  "visoes": {
+    "quadro": {"tipo": "colunas", "titulo": "Quadro", "ordenar": ["prazo"]},
+    "todas": {"tipo": "lista", "titulo": "Todas", "agrupar": "status"}
+  },
+  "filtros": ["prioridade"],
+  "acoes": ["mover"],
+  "teclado": true
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanban</title>
+<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/web/tokens.css"><link rel="stylesheet" href="/web/base.css">
+<a class="skip" id="skip" href="#board">Pular para o conteúdo</a>
+<header>
+  <a class="brand" id="brand" href="/"><h1><b id="nome">Kanban</b></h1></a>
+  <nav class="nav" id="nav" aria-label="Seções"></nav>
+  <span class="sp"></span>
+  <button id="tema" class="ghost"></button>
+  <button id="plbtn" class="ghost" hidden aria-expanded="false" aria-controls="lateral" aria-keyshortcuts="p">Painel <kbd>p</kbd></button>
+</header>
+<div id="fb">
+  <label class="q"><span class="vh">Buscar</span><input id="q" type="search" placeholder="Buscar" aria-keyshortcuts="/"><kbd class="qk">/</kbd></label>
+  <button id="bfil" class="ghost narrow" aria-expanded="false" aria-controls="filtros">Filtros</button>
+  <div class="filter-row" id="filtros"></div>
+  <button id="lfil" class="ghost limpar" hidden>Limpar filtros</button>
+</div>
+<div id="area">
+<main id="board"><p class="vazio">Carregando…</p></main>
+<aside id="lateral" class="side-panel" aria-label="Painel lateral" hidden></aside>
+</div>
+<section id="det" hidden aria-label="Cartão">
+  <div class="pn-h" id="dth"></div>
+  <div class="dgrid">
+    <aside id="dtl" class="detail-panel" aria-label="Campos"></aside>
+    <div id="dtc" class="detail-panel detail-main" aria-label="Conteúdo"></div>
+    <aside id="dtr" class="detail-panel" aria-label="Ações"><div id="dta" class="acoes"></div></aside>
+  </div>
+</section>
+<div id="rsp" role="region" aria-label="Resumo" hidden></div>
+<footer id="rod"><div class="prog" id="prog"></div><div id="cns" class="consumption"></div><button id="rsm" class="ghost" hidden aria-expanded="false" aria-controls="rsp">Resumo ▴</button><span id="rod-ct"></span><span id="rod-msg" class="sp" role="status"></span><span id="rod-dk" class="dk"></span><span id="rod-srv" class="srv"></span></footer>
+<dialog id="dn" aria-labelledby="dnt"><div class="dh"><h3 id="dnt">Novo</h3></div><div class="db" id="dnb"></div>
+  <div class="row df"><span class="sp"></span><button id="nc">Cancelar</button><button id="ns" class="primary">Criar</button></div></dialog>
+<dialog id="dm" aria-labelledby="dmt"><div class="dh"><h3 id="dmt"></h3></div><div class="db" id="dmb"></div><div class="row df"><span class="sp"></span><button id="dmx" class="primary">Fechar</button></div></dialog>
+<dialog id="dc" aria-labelledby="dct"><div class="dh"><h3 id="dct">Confirmar</h3></div><div class="db" id="dcb"></div><div class="row df"><span class="sp"></span><button id="dcn">Cancelar <kbd>Esc</kbd></button><button id="dcs" class="primary">Confirmar <kbd>Enter</kbd></button></div></dialog>
+<div id="toast" class="toast" hidden></div>
+<script>const TOKEN="__TOKEN__";</script>
+<script src="/web/core.js"></script>
+<script src="/web/board.js"></script>
+</html>

@@ -1,0 +1,6 @@
+[
+  {"id": "1", "titulo": "Escrever o README", "status": "fazendo", "prioridade": "alta", "prazo": "2026-12-20"},
+  {"id": "2", "titulo": "Revisar os testes", "status": "a-fazer", "prioridade": "media", "prazo": ""},
+  {"id": "3", "titulo": "Publicar a primeira versão", "status": "a-fazer", "prioridade": "alta", "prazo": "2026-12-31"},
+  {"id": "4", "titulo": "Escolher a licença", "status": "feito", "prioridade": "baixa", "prazo": "2026-12-10"}
+]
