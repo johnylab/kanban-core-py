@@ -18,6 +18,10 @@ class Layout(unittest.TestCase):
         for i in ("fb", "q", "filtros", "lfil", "bfil", "board", "det", "dth", "dtl", "dtc", "dtr", "dta", "rod", "prog", "cns", "rsm", "rsp", "rod-msg", "rod-ct", "rod-dk", "rod-srv", "toast", "dm", "dmb", "dmt", "dmx"):
             self.assertIn(f'id="{i}"', self.html, i)
 
+    def test_escape_html_cobre_aspas(self):
+        """E() entra em atributos (href): sem escapar aspas, um link markdown injeta handlers."""
+        self.assertIn('.replace(/"/g,"&quot;")', self.js)
+
     def test_painel_antigo_removido(self):
         for i in ("pn", "pcard", "pmenu", "bmn", "scrim", "pmx", "pmm"):
             self.assertNotIn(f'id="{i}"', self.html, i)

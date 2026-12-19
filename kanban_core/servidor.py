@@ -235,6 +235,8 @@ class Servidor:
                             n = int(self.headers.get("Content-Length", 0))
                         except ValueError:
                             return self._enviar(400, {"erro": "Content-Length inválido"})
+                        if n < 0:
+                            return self._enviar(400, {"erro": "Content-Length inválido"})
                         if n > LIMITE_CORPO:
                             return self._enviar(413, {"erro": "corpo grande demais"})
                         try:

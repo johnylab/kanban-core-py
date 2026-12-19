@@ -122,6 +122,7 @@ class Seguranca(Base):
         self.assertEqual(self.req("POST", "/api/acao", bruto=b"{nao")[0], 400)
         self.assertEqual(self.req("POST", "/api/acao", cab={"Content-Length": "2000000"}, bruto=b"{}")[0], 413)  # recusa sem ler o corpo
         self.assertEqual(self.req("POST", "/api/acao", cab={"Content-Length": "abc"}, bruto=b"{}")[0], 400)
+        self.assertEqual(self.req("POST", "/api/acao", cab={"Content-Length": "-1"}, bruto=b"{}")[0], 400)  # negativo não pode travar a leitura
 
 
 class Paginas(Base):
