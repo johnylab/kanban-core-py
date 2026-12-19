@@ -35,6 +35,8 @@ class Servidor:
         self.app_dir = os.path.realpath(app_dir) if app_dir else None
         self.index = index or os.path.join(self.web_dir, "index.html")
         self.token = secrets.token_urlsafe(24)
+        self.prefixo = ""   # "/q/<id>" quando este quadro vive dentro de um servidor com vários quadros (multi.py)
+        self.quadros = []   # abas de projeto mostradas no cabeçalho: [{id, nome, prefixo}] (vazio = quadro único)
         self._httpd = None
         self._thread = None
         # tabela de rotas da API: (método, caminho) -> função(self, consulta, corpo) -> objeto JSON
@@ -178,7 +180,9 @@ class Servidor:
     # ---------------------------------------------------------------- página e estático
     def pagina(self):
         with open(self.index, encoding="utf-8") as f:
-            return f.read().replace("__TOKEN__", self.token)
+            texto = f.read()
+        abas = json.dumps(self.quadros, ensure_ascii=False).replace("<", "\\u003c")  # nunca fecha o <script>
+        return texto.replace("__TOKEN__", self.token).replace("__BASE__", self.prefixo).replace("__QUADROS__", abas)
 
     def estatico(self, caminho):
         """/web/<arquivo> (núcleo) e /app/<arquivo> (quadro). Só arquivos dentro da respectiva pasta."""
@@ -196,8 +200,9 @@ class Servidor:
             return f.read(), tipo + ("; charset=utf-8" if tipo.startswith("text/") or tipo.endswith("javascript") else "")
 
     # ---------------------------------------------------------------- HTTP
-    def _handler(self):
-        srv = self
+    def _handler(self, resolver=None):
+        """resolver(caminho_com_consulta) -> (Servidor, caminho_sem_prefixo): usado por multi.py para despachar por quadro."""
+        padrao = self
 
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
@@ -216,15 +221,16 @@ class Servidor:
             def _host_ok(self):  # bloqueia DNS rebinding
                 return self.headers.get("Host", "").rsplit(":", 1)[0] in HOSTS
 
-            def _token_ok(self):  # bloqueia páginas de outros sites (CSRF)
+            def _token_ok(self, srv):  # bloqueia páginas de outros sites (CSRF)
                 return secrets.compare_digest(self.headers.get("X-Token", ""), srv.token)
 
             def _tratar(self, metodo):
                 if not self._host_ok():
                     return self._enviar(403, {"erro": "host não permitido"})
-                u = urlparse(self.path)
+                srv, rel = resolver(self.path) if resolver else (padrao, self.path)
+                u = urlparse(rel)
                 if u.path.startswith("/api/"):
-                    if not self._token_ok():
+                    if not self._token_ok(srv):
                         return self._enviar(403, {"erro": "token inválido: recarregue a página"})
                     fn = srv.rotas.get((metodo, u.path))
                     if fn is None:

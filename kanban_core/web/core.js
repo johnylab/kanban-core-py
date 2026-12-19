@@ -1,6 +1,7 @@
 /* kanban-core: utilitários e componentes comuns a todos os quadros (sem dependências). Espera a constante TOKEN definida pela página. */
 const $=s=>document.querySelector(s);
-const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{"X-Token":TOKEN,"Content-Type":"application/json"}});
+const PREFIXO=typeof BASE==="string"?BASE:"",ABAS=typeof QUADROS==="object"&&QUADROS?QUADROS:[];  /* prefixo do quadro quando vários dividem o servidor (multi.py) */
+const api=async(p,o={})=>{const r=await fetch(PREFIXO+p,{...o,headers:{"X-Token":TOKEN,"Content-Type":"application/json"}});
   const j=await r.json().catch(()=>({}));if(r.status===403&&/token/.test(j.erro||"")){aviso("erro","Servidor reiniciado: recarregando…");setTimeout(()=>location.reload(),600)}
   if(!r.ok)throw new Error(j.erro||j.saida||r.status);return j};
 const post=(p,b)=>api(p,{method:"POST",body:JSON.stringify(b)});

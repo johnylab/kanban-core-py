@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="/web/tokens.css"><link rel="stylesheet" href="/web/base.css">
 <a class="skip" id="skip" href="#board">Pular para o conteúdo</a>
 <header>
+  <nav class="nav projects" id="projetos" aria-label="Projetos" hidden></nav>
   <a class="brand" id="brand" href="/"><h1><b id="nome">Kanban</b></h1></a>
   <nav class="nav" id="nav" aria-label="Seções"></nav>
   <span class="sp"></span>
@@ -36,7 +37,7 @@
 <dialog id="dm" aria-labelledby="dmt"><div class="dh"><h3 id="dmt"></h3></div><div class="db" id="dmb"></div><div class="row df"><span class="sp"></span><button id="dmx" class="primary">Fechar</button></div></dialog>
 <dialog id="dc" aria-labelledby="dct"><div class="dh"><h3 id="dct">Confirmar</h3></div><div class="db" id="dcb"></div><div class="row df"><span class="sp"></span><button id="dcn">Cancelar <kbd>Esc</kbd></button><button id="dcs" class="primary">Confirmar <kbd>Enter</kbd></button></div></dialog>
 <div id="toast" class="toast" hidden></div>
-<script>const TOKEN="__TOKEN__";</script>
+<script>const TOKEN="__TOKEN__",BASE="__BASE__",QUADROS=__QUADROS__;</script>
 <script src="/web/core.js"></script>
 <script src="/web/board.js"></script>
 </html>

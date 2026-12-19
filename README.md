@@ -6,7 +6,7 @@ Serve a quem quer um quadro por projeto ou por fonte de dados (arquivo JSON, CSV
 
 - Só biblioteca padrão do Python (3.8 ou mais novo), sem build e sem dependências.
 - Roda em macOS e Linux (usa `fcntl` e `ps`; Windows não é suportado).
-- Versão: 1.1.0 (veja [`CHANGELOG.md`](CHANGELOG.md) e [`VERSIONAMENTO.md`](VERSIONAMENTO.md)).
+- Versão: 1.2.0 (veja [`CHANGELOG.md`](CHANGELOG.md) e [`VERSIONAMENTO.md`](VERSIONAMENTO.md)).
 - Licença: [MIT](LICENSE).
 
 ## Instalação
@@ -90,9 +90,12 @@ def criar(quadro):                                     # o núcleo chama criar(q
 | `armazenamento` | `gravar_atomico`, `Trava` (`flock` entre processos), `ler_json`/`gravar_json`/`atualizar_json` e `ler_csv`/`atualizar_csv` (ler, alterar e gravar sob trava, sem perder alteração concorrente) |
 | `quadro` | esquema do `quadro.json` (validação, herança de `base`, chips condicionais avaliados no servidor, filtros), contrato `Adaptador`, `ErroAcao`, `ErroQuadro` |
 | `servidor` | HTTP só em 127.0.0.1: tabela de rotas, token por execução, checagem de Host, `no-store`, erros em JSON, estático seguro, SPA |
+| `multi` | vários quadros em um servidor e uma porta: `Multi([Servidor, ...], porta)` serve o primeiro na raiz e os demais em `/q/<id>/`, cada um com token, adaptador e `quadro.json` próprios, e o cabeçalho ganha uma aba por quadro; `servidor_de(quadro_json, caminhos)` monta o `Servidor` de um quadro; `redirecionar(porta_antiga, destino)` deixa uma porta antiga só redirecionando (302) |
 | `lancador` | sobe, para e abre o quadro (`--no-open`, `--parar`, `--porta`), com pidfile por porta (nunca mata outro programa) |
 | `aprovacao` | rascunho = arquivo `.md` com `status:` no front matter (`rascunho`, `aprovado AAAA-MM-DD`, `ajustar — obs`); `ler`, `salvar` (atômico, mantém o front matter; editar depois de aprovado volta a rascunho), `aprovar`, `pedir_ajuste`; `marcar: false` deixa o arquivo intocado e só dispara o gancho |
 | `web/` | `board.js` (interface genérica: colunas, listas agrupadas e tabelas por visão; chips; tela de detalhe do cartão; novo cartão; rodapé; filtros; atalhos), `index.html` (casca única), `tokens.css` (cores claro/escuro), `base.css` e `core.js` (utilitários e diálogos), servidos em `/web/` |
+
+**Vários quadros, uma porta (1.2).** `Multi` evita um servidor e uma porta por quadro: o `id` de cada quadro (menos o primeiro) vira o prefixo `/q/<id>/`, e a interface lê `BASE` e `QUADROS` que a página recebe. Cada quadro continua isolado: o token de um não abre o outro, e uma ação só afeta o adaptador da URL. O `id` precisa ser simples (`a-z`, `0-9`, `-`). Uma página própria (`index=`) só precisa trocar `const TOKEN="__TOKEN__"` por `const TOKEN="__TOKEN__",BASE="__BASE__",QUADROS=__QUADROS__;` para entrar em um `Multi`.
 
 Um quadro pode servir ativos próprios em `/app/` e uma página própria (`Servidor(quadro, adaptador, app_dir=..., index=...)`), mas o esperado é não precisar. Para um `kanban.py` próprio que sobe e para o quadro: `sys.exit(lancador.main(sys.argv[1:], "quadro.json", caminhos=[pasta]))` (aceita `--no-open`, `--parar`, `--porta N`).
 

@@ -1,12 +1,16 @@
 /* kanban-core: quadro genérico guiado por /api/quadro (colunas, visões, chips, painel, novo) e /api/state. O quadro não precisa de JS. */
 let Q=null,EST={cartoes:[]},VISAO="",CUR=null,VERS="";const FIL={},pend={};
-const rota=()=>{const p=location.pathname.split("/").filter(Boolean),u=new URLSearchParams(location.search),c=p[0]==="tarefa"||p[0]==="cartao";
+const rota=()=>{const p=location.pathname.slice(PREFIXO.length).split("/").filter(Boolean),u=new URLSearchParams(location.search),c=p[0]==="tarefa"||p[0]==="cartao";
   return{visao:c?"":p[0]||"",id:c?decodeURIComponent(p[1]||""):"",f:Object.fromEntries(u)}};
 const visaoDe=k=>Q.visoes[k]||{},vNomes=()=>Object.keys(Q.visoes||{});
 const campo=(c,k)=>c[k]==null?"":String(c[k]);
 function empurra(replace){const f=new URLSearchParams();Object.entries(FIL).forEach(([k,v])=>{if(v)f.set(k,v)});
-  const url=(CUR?"/tarefa/"+encodeURIComponent(CUR):"/"+VISAO)+(f.toString()?"?"+f:"");
+  const url=PREFIXO+(CUR?"/tarefa/"+encodeURIComponent(CUR):"/"+VISAO)+(f.toString()?"?"+f:"");
   if(url!==location.pathname+location.search)try{history[replace?"replaceState":"pushState"](null,"",url)}catch(e){}}
+/* vários quadros no mesmo servidor: abas de projeto no cabeçalho (cada aba é uma página própria; o nome do quadro deixa de repetir) */
+function abasProjeto(){const n=$("#projetos");$("#brand").href=PREFIXO+"/";if(ABAS.length<2)return;
+  n.replaceChildren(...ABAS.map(a=>{const x=el("a",a.prefixo===PREFIXO?"on":"",a.nome);x.href=a.prefixo+"/";if(a.prefixo===PREFIXO)x.setAttribute("aria-current","page");return x}));
+  n.hidden=false;$("#brand").hidden=true}
 async function load(silencioso){
   const p=new URLSearchParams({visao:VISAO});(Q.filtros||[]).forEach(k=>{if(FIL[k])p.set(k,FIL[k])});
   try{EST=await api("/api/state?"+p);VERS=EST.versao}catch(e){if(!silencioso)aviso("erro",e.message);return false}
@@ -114,7 +118,7 @@ function tabela(t){if(!t)return[el("p","vazio","Carregando…")];const tb=el("ta
 function render(){
   const v=visaoDe(VISAO),b=$("#board"),cs=EST.cartoes.filter(busca),tipo=v.tipo||"lista";
   document.title=Q.nome+" · "+(CUR?"Cartão":v.titulo||VISAO);
-  $("#nav").replaceChildren(IND,...vNomes().map(k=>{const a=el("a",k===VISAO?"on":"",visaoDe(k).titulo||k),ix=vNomes().indexOf(k);if(Q.teclado&&ix<9)a.append(" ",el("kbd",null,String(ix+1)));a.href="/"+k;a.onclick=e=>{e.preventDefault();irVisao(k)};return a}),
+  $("#nav").replaceChildren(IND,...vNomes().map(k=>{const a=el("a",k===VISAO?"on":"",visaoDe(k).titulo||k),ix=vNomes().indexOf(k);if(Q.teclado&&ix<9)a.append(" ",el("kbd",null,String(ix+1)));a.href=PREFIXO+"/"+k;a.onclick=e=>{e.preventDefault();irVisao(k)};return a}),
     ...(Q.novo?[(()=>{const n=el("button",null,Q.novo.botao||"+ Novo");if(Q.teclado)n.append(" ",el("kbd",null,"n"));n.onclick=novo;return n})()]:[]),
     ...(Q.desfazer?[icone("desfazer","Desfazer a última alteração (z)",desfazer)]:[]));marcaAba();
   telas();indicadores();if(CUR)return;
@@ -308,7 +312,7 @@ async function aplicaURL(){const r=rota();Object.keys(FIL).forEach(k=>delete FIL
   if(r.id){await abrir(r.id,{nopush:true})}else if(CUR)fechar({nopush:true})}
 window.addEventListener("popstate",aplicaURL);
 (async()=>{try{Q=await api("/api/quadro")}catch(e){$("#board").textContent=e.message;return}
-  $("#nome").textContent=Q.nome;$("#brand").onclick=e=>{e.preventDefault();irVisao(Q.inicio||vNomes()[0])};
+  $("#nome").textContent=Q.nome;$("#brand").onclick=e=>{e.preventDefault();irVisao(Q.inicio||vNomes()[0])};abasProjeto();
   await aplicaURL();
   setInterval(async()=>{if(document.hidden)return;try{const v=(await api("/api/versao")).versao;if(!ONLINE){ONLINE=true;aviso("rodape","Servidor de volta");indicadores()}if(v!==VERS)load(true)}catch(e){if(ONLINE){ONLINE=false;aviso("erro","Servidor offline");indicadores()}}},5000);
   window.addEventListener("focus",()=>load(true))})();

@@ -37,7 +37,7 @@ def ultima_tag():
     return max(tags, key=tupla) if tags else None
 
 
-def problemas():
+def problemas(antes_da_tag=False):
     v, ps = versao_atual(), []
     if not SEMVER.match(v):
         ps.append("__version__ inválida: %s" % v)
@@ -49,7 +49,7 @@ def problemas():
     if "## Não lançado" not in ler(LOG):
         ps.append("CHANGELOG sem a seção '## Não lançado'")
     tag = ultima_tag()
-    if tag and tupla(tag) != tupla(v):
+    if not antes_da_tag and tag and tupla(tag) != tupla(v):  # ao liberar, a tag nova ainda não existe
         ps.append("última tag v%s difere de __version__ %s" % (tag, v))
     return ps
 
@@ -60,8 +60,8 @@ def aviso_depois_da_tag():
     return "%s commit(s) depois de v%s (acumulam em 'Não lançado')" % (n, tag) if n not in ("0", "?") else ""
 
 
-def check():
-    ps = problemas()
+def check(antes_da_tag=False):
+    ps = problemas(antes_da_tag)
     for p in ps:
         print("ERRO:", p)
     a = aviso_depois_da_tag()
@@ -88,10 +88,14 @@ def liberar(nova):
         sys.exit("testes do núcleo falharam; nada foi alterado")
     corpo = m.group(1).strip("\n")
     nova_secao = "## Não lançado\n\n## %s — %s\n%s\n" % (nova, datetime.date.today().isoformat(), corpo)
-    open(LOG, "w", encoding="utf-8").write(log.replace(m.group(0), nova_secao, 1))
-    open(INIT, "w", encoding="utf-8").write(re.sub(r'__version__ = "[^"]+"', '__version__ = "%s"' % nova, ler(INIT), 1))
-    open(README, "w", encoding="utf-8").write(re.sub(r"Versão: \d+\.\d+\.\d+", "Versão: %s" % nova, ler(README), 1))
-    if check():
+    # ler antes de abrir para escrita: open(..., "w") zera o arquivo e a leitura depois devolveria vazio
+    novos = {LOG: log.replace(m.group(0), nova_secao, 1),
+             INIT: re.sub(r'__version__ = "[^"]+"', '__version__ = "%s"' % nova, ler(INIT), 1),
+             README: re.sub(r"Versão: \d+\.\d+\.\d+", "Versão: %s" % nova, ler(README), 1)}
+    for caminho, texto in novos.items():
+        with open(caminho, "w", encoding="utf-8") as f:
+            f.write(texto)
+    if check(antes_da_tag=True):
         sys.exit("coerência falhou depois da edição; revise o diff (git diff)")
     git("add", "-A")
     git("commit", "-m", "kanban-core %s" % nova)

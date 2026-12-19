@@ -3,9 +3,13 @@
 Formato e regras: `VERSIONAMENTO.md`. Versões liberadas têm tag `vX.Y.Z`.
 
 ## Não lançado
+
+## 1.2.0 — 2026-12-19
 Reúne o que entrou depois da 1.1.0 (08/11/2026); a próxima liberação provavelmente é **1.2.0** (MINOR), mas há mudança de classes e tokens CSS: se algum quadro usar CSS próprio em `/app/`, trate como MAJOR e confira.
 
 ### Adicionado
+- **Vários quadros em um servidor** (`kanban_core.multi`): `Multi([Servidor, ...], porta)` responde com o primeiro quadro na raiz e os demais em `/q/<id>/` (página, API e rotas do app), cada um com o próprio token, adaptador e `quadro.json`; `servidor_de(quadro_json, caminhos)` monta o `Servidor` de um quadro; `redirecionar(porta_antiga, destino)` mantém uma porta antiga só para redirecionar (302). A página recebe `BASE` (prefixo) e `QUADROS` (abas de projeto) no lugar de `__BASE__` e `__QUADROS__`; o cabeçalho mostra uma aba por quadro quando há mais de um. Quadros de página própria que não usam esses marcadores seguem iguais.
+- `scripts/espelhar.py`: este repositório é a única fonte; o `kanban-core-py` público passa a ser espelho gerado (`check` e `aplicar`, sem push).
 - Repositório público: licença MIT (`LICENSE`), README reescrito (instalação, exemplo, esquema do `quadro.json`, contrato do adaptador, API, segurança, contribuição) e exemplo rodável em `exemplos/tarefas`.
 - `detalhe.lateral` bloco `links`: item `{"lista": "<campo>"}` mostra vários links de um campo só, no formato `Rótulo::URL || Rótulo::URL` (só http/https; cada par vira um link com o rótulo). Compatível: itens `{rotulo, campo}` seguem iguais.
 - `detalhe.sem_chips`: lista de campos de chip que não aparecem no detalhe (continuam no cartão), para não repetir o que o detalhe já mostra em outro lugar.

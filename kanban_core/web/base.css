@@ -318,3 +318,4 @@ table.cal td.hoje{outline:2px solid var(--focus-ring)}
 .mk select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .mk:focus-within{outline:2px solid var(--accent);outline-offset:1px}.mk:hover{filter:brightness(.97)}
 .mk.ok span{color:var(--success)}.mk.w span{color:var(--warning)}.mk.i span{color:var(--accent)}.mk.pe span{color:var(--danger);font-weight:600}.mk.m span{color:var(--text)}
+.projects{padding-right:12px;margin-right:4px;border-right:1px solid var(--border)}
